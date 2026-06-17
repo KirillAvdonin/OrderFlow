@@ -32,4 +32,6 @@ public class ProductStorage {
     public boolean deleteByID(Long id) {
         return products.removeIf(p -> p.getId().equals(id));
     }
-}
+}error: cannot spawn git-credential-manager: Exec format error
+error: cannot spawn git-credential-manager: Exec format error
+remote: Invalid username or token. Password authentication is not supported for Git operations.
