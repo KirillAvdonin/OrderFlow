@@ -3,9 +3,9 @@ package com.orderflow.service;
 import com.orderflow.entity.Product;
 import com.orderflow.exception.ProductNotFoundException;
 import com.orderflow.storage.ProductStorage;
+import com.orderflow.util.ValidationUtils;
 
 import java.util.List;
-import java.util.Optional;
 
 public class ProductService {
     private final ProductStorage storage;
@@ -15,22 +15,22 @@ public class ProductService {
     }
 
     public Product createProduct(String name, double price, int stock) {
-        if (name == null || price <= 0 || stock < 0) {
-            throw new IllegalArgumentException("Проверьте корректность введенных данных");
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Product name cannot be empty");
+        }
+        if (price <= 0) {
+            throw new IllegalArgumentException("Price must be positive");
+        }
+        if (stock < 0) {
+            throw new IllegalArgumentException("Stock cannot be negative");
         }
         return storage.save(new Product(name, price, stock));
     }
 
     public Product getProductById(Long id) {
-        validateId(id);
-
-        Optional<Product> searchingProduct = storage.findByID(id);
-
-        if (searchingProduct.isPresent()) {
-            return searchingProduct.get();
-        }
-
-        throw new ProductNotFoundException("Продукт не найден. Проверьте корректность ввода данных");
+        ValidationUtils.validateId(id);
+        return storage.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException("Product not found with ID: " + id));
     }
 
     public List<Product> getAllProducts() {
@@ -38,20 +38,10 @@ public class ProductService {
     }
 
     public boolean deleteProduct(Long id) {
-        validateId(id);
-
-        if (storage.findByID(id).isPresent()) {
-            return storage.deleteByID(id);
+        ValidationUtils.validateId(id);
+        if (storage.findById(id).isEmpty()) {
+            throw new ProductNotFoundException("Product not found with ID: " + id);
         }
-        throw new ProductNotFoundException("Продукт с указанным ID не найден");
-    }
-
-    private void validateId(Long id) {
-        if (id == null || id <= 0) {
-            throw new IllegalArgumentException("id должен быть положительным");
-        }
+        return storage.deleteById(id);
     }
 }
-
-
-

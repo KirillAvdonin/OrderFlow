@@ -6,8 +6,7 @@ import com.orderflow.entity.Product;
 import com.orderflow.exception.ProductNotFoundException;
 import com.orderflow.storage.CartStorage;
 import com.orderflow.storage.ProductStorage;
-
-import java.util.Optional;
+import com.orderflow.util.ValidationUtils;
 
 public class CartService {
     private final CartStorage cartStorage;
@@ -19,48 +18,49 @@ public class CartService {
     }
 
     public void addToCart(Long userId, Long productId, int count) {
-
-        Optional<Product> productOpt = productStorage.findByID(productId);
-        if (productOpt.isEmpty()) {
-            throw new ProductNotFoundException("Продукт не найден");
-        }
-        Product product = productOpt.get();
-
-
-        Optional<Cart> cartOpt = cartStorage.findByUserId(userId);
-
-        Cart cart;
-        if (cartOpt.isEmpty()) {
-
-            cart = new Cart();
-            cart.setUserId(userId);
-        } else {
-
-            cart = cartOpt.get();
+        ValidationUtils.validateId(userId);
+        ValidationUtils.validateId(productId);
+        if (count <= 0) {
+            throw new IllegalArgumentException("Count must be positive");
         }
 
+        Product product = productStorage.findById(productId)
+                .orElseThrow(() -> new ProductNotFoundException("Product not found with ID: " + productId));
+
+        Cart cart = cartStorage.findByUserId(userId)
+                .orElseGet(() -> {
+                    Cart newCart = new Cart();
+                    newCart.setUserId(userId);
+                    return newCart;
+                });
 
         CartItem item = new CartItem(product, count);
         cart.addItem(item);
-
         cartStorage.save(cart);
     }
 
-    public Optional<Cart> getCart(Long userId) {
-        return cartStorage.findByUserId(userId);
+    public Cart getCart(Long userId) {
+        ValidationUtils.validateId(userId);
+        return cartStorage.findByUserId(userId)
+                .orElseGet(() -> {
+                    Cart newCart = new Cart();
+                    newCart.setUserId(userId);
+                    return newCart;
+                });
     }
 
-    public boolean removeFromCart(Long userId, Long productId){
-        if (cartStorage.findByUserId(userId).isPresent()){
-            return cartStorage.findByUserId(userId).get().removeItem(productId);
-        }
-        throw new IllegalArgumentException("Продукт с указанным ID отсутствует в корзине");
+    public boolean removeFromCart(Long userId, Long productId) {
+        ValidationUtils.validateId(userId);
+        ValidationUtils.validateId(productId);
+        Cart cart = cartStorage.findByUserId(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Cart not found for user: " + userId));
+        return cart.removeItem(productId);
     }
 
-    public boolean clearCart(Long userId){
-        if(cartStorage.findByUserId(userId).isPresent()){
-           return cartStorage.findByUserId(userId).get().removeAllItems();
-        }
-        throw new IllegalArgumentException("У пользователя отсутствует корзина");
+    public boolean clearCart(Long userId) {
+        ValidationUtils.validateId(userId);
+        Cart cart = cartStorage.findByUserId(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Cart not found for user: " + userId));
+        return cart.clear();
     }
 }

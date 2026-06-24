@@ -7,7 +7,6 @@ public class CartItem {
     private int count;
 
     public CartItem() {
-
     }
 
     public CartItem(Product product, int count) {
@@ -19,12 +18,12 @@ public class CartItem {
         return product;
     }
 
-    public int getCount() {
-        return count;
-    }
-
     public void setProduct(Product product) {
         this.product = product;
+    }
+
+    public int getCount() {
+        return count;
     }
 
     public void setCount(int count) {
@@ -33,16 +32,9 @@ public class CartItem {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
         CartItem cartItem = (CartItem) o;
-
         return Objects.equals(product.getId(), cartItem.product.getId());
     }
 
@@ -53,6 +45,6 @@ public class CartItem {
 
     @Override
     public String toString() {
-        return "CartItem{ Product {" + product.getName() + ", " + product.getPrice() + " , " + product.getStock() + " }, " + count + " }";
+        return "CartItem{" + product.getName() + ", count=" + count + "}";
     }
 }

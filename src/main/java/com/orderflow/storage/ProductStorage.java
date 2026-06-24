@@ -12,26 +12,23 @@ public class ProductStorage {
 
     public Product save(Product product) {
         if (product.getId() == null) {
-            product.setId(nextId);
-            nextId++;
+            product.setId(nextId++);
         }
-
         products.add(product);
-
         return product;
     }
 
-    public Optional<Product> findByID(Long id) {
-        return products.stream().filter(p -> p.getId().equals(id)).findFirst();
+    public Optional<Product> findById(Long id) {
+        return products.stream()
+                .filter(p -> p.getId().equals(id))
+                .findFirst();
     }
 
     public List<Product> findAll() {
         return List.copyOf(products);
     }
 
-    public boolean deleteByID(Long id) {
+    public boolean deleteById(Long id) {
         return products.removeIf(p -> p.getId().equals(id));
     }
-}error: cannot spawn git-credential-manager: Exec format error
-error: cannot spawn git-credential-manager: Exec format error
-remote: Invalid username or token. Password authentication is not supported for Git operations.
+}
